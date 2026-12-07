@@ -25,6 +25,11 @@ services:
     image: ${CI_REGISTRY:?請在 .env 設定 CI_REGISTRY}/code-interpreter-sandbox-runner:${CI_IMAGE_TAG:?請在 .env 設定 CI_IMAGE_TAG}
     ports: !reset []
     volumes: !reset []      # 執行環境已包在 image 的 /pkgs，不從主機掛
+    environment:
+      # 輸出檔超過此大小（bytes）不回傳下載；官方預設 10MB
+      - SANDBOX_MAX_FILE_SIZE=${SANDBOX_MAX_FILE_SIZE:-104857600}
+      # 沙盒內單一檔案寫入上限（MB）；官方預設 100，配合 /tmp 1GB（sandbox.cfg）
+      - SANDBOX_RLIMIT_FSIZE=${SANDBOX_RLIMIT_FSIZE:-1024}
     security_opt:
       - apparmor=unconfined
   file_server:

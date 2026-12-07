@@ -6,6 +6,9 @@ services:
     image: ${CI_REGISTRY:?請在 .env 設定 CI_REGISTRY}/code-interpreter-api:${CI_IMAGE_TAG:?請在 .env 設定 CI_IMAGE_TAG}
     restart: always
     ports: !reset []
+    environment:
+      # 每次執行的上傳授權由 api 簽發，單檔上限要跟 sandbox-runner 一致；官方預設 25MB
+      - EXECUTION_MANIFEST_MAX_UPLOAD_BYTES=${SANDBOX_MAX_FILE_SIZE:-104857600}
     networks:
       default: {}
       tars-net:
@@ -18,6 +21,9 @@ services:
     image: ${CI_REGISTRY:?請在 .env 設定 CI_REGISTRY}/code-interpreter-egress-gateway:${CI_IMAGE_TAG:?請在 .env 設定 CI_IMAGE_TAG}
     restart: always
     ports: !reset []
+    environment:
+      # 輸出檔經由 egress_gateway 上傳，超過會被擋；官方預設 10MB，要跟 sandbox-runner 一致
+      - SANDBOX_MAX_FILE_SIZE=${SANDBOX_MAX_FILE_SIZE:-104857600}
   tool_call_server:
     image: ${CI_REGISTRY:?請在 .env 設定 CI_REGISTRY}/code-interpreter-tool-call-server:${CI_IMAGE_TAG:?請在 .env 設定 CI_IMAGE_TAG}
     restart: always
@@ -25,6 +31,12 @@ services:
     image: ${CI_REGISTRY:?請在 .env 設定 CI_REGISTRY}/code-interpreter-sandbox-runner:${CI_IMAGE_TAG:?請在 .env 設定 CI_IMAGE_TAG}
     ports: !reset []
     volumes: !reset []      # 執行環境已包在 image 的 /pkgs，不從主機掛
+    environment:
+      # 輸出檔超過此大小（bytes）不回傳下載；官方預設 10MB。
+      # 在 .env 設 SANDBOX_MAX_FILE_SIZE 會同時套用到 api、egress_gateway
+      - SANDBOX_MAX_FILE_SIZE=${SANDBOX_MAX_FILE_SIZE:-104857600}
+      # 沙盒內單一檔案寫入上限（MB）；官方預設 100，配合 /tmp 1GB（sandbox.cfg）
+      - SANDBOX_RLIMIT_FSIZE=${SANDBOX_RLIMIT_FSIZE:-1024}
     security_opt:
       - apparmor=unconfined
   file_server:

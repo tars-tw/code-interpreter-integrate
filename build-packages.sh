@@ -165,6 +165,8 @@ install_python_packages() {
     # MarkItDown 0.1.x initializes Magika/ONNX at import time; the aarch64
     # onnxruntime wheel segfaults under NsJail. 0.0.2 still supports PPTX via
     # python-pptx without that native dependency.
+    # scikit-rf reads Touchstone files (.s1p to .snp). Pinned: code and usage hints
+    # written against its API should not change with a rebuild.
     local python_packages_installed=false
     if docker exec "$CONTAINER_NAME" "$pip_path" install \
         openpyxl \
@@ -177,6 +179,7 @@ install_python_packages() {
         pillow \
         scikit-learn \
         scikit-image \
+        scikit-rf==2.3.0 \
         networkx \
         sympy \
         wordcloud \

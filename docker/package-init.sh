@@ -263,6 +263,8 @@ if [ -f "$PIP_PATH" ]; then
     # MarkItDown 0.1.x initializes Magika/ONNX at import time; the aarch64
     # onnxruntime wheel segfaults under NsJail. 0.0.2 still supports PPTX via
     # python-pptx without that native dependency.
+    # scikit-rf reads Touchstone files (.s1p to .snp). Pinned: code and usage hints
+    # written against its API should not change with a rebuild.
     if ! "${PYTHON_INSTALL_CMD[@]}" \
         openpyxl \
         matplotlib \
@@ -274,6 +276,7 @@ if [ -f "$PIP_PATH" ]; then
         pillow \
         scikit-learn \
         scikit-image \
+        scikit-rf==2.3.0 \
         networkx \
         sympy \
         wordcloud \
